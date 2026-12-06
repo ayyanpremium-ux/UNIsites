@@ -38,17 +38,24 @@ export default function TitleModal({ title, progress, inList, onToggleList, onPl
 
   useEffect(() => {
     if (!isSeries) return;
+    let cancelled = false;
     setLoadingEpisodes(true);
-    fetchEpisodes(title.id).then(setEpisodes).catch(() => setEpisodes([])).finally(() => setLoadingEpisodes(false));
+    fetchEpisodes(title.id)
+      .then((result) => { if (!cancelled) setEpisodes(result); })
+      .catch(() => { if (!cancelled) setEpisodes([]); })
+      .finally(() => { if (!cancelled) setLoadingEpisodes(false); });
+    return () => { cancelled = true; };
   }, [isSeries, title.id]);
 
   useEffect(() => {
-    const v = videoRef.current;
-    if (v) v.play().catch(() => {});
+    const video = videoRef.current;
+    if (video) video.play().catch(() => {});
   }, [title.id]);
 
   const previewSource = isSeries ? title.trailer_url : (title.video_url ?? title.trailer_url);
-  const resumePercent = progress && progress.duration > 0 ? Math.min(100, (progress.position / progress.duration) * 100) : 0;
+  const resumePercent = progress && progress.duration > 0
+    ? Math.min(100, (progress.position / progress.duration) * 100)
+    : 0;
 
   return (
     <div
@@ -71,7 +78,6 @@ export default function TitleModal({ title, progress, inList, onToggleList, onPl
           <button ref={closeRef} type="button" onClick={() => { sfx.close(); onClose(); }} aria-label={`Close ${title.name} details`} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-ink-950/80 text-white transition-transform duration-300 hover:scale-110">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
-
           <button type="button" onClick={() => setMuted((m) => !m)} aria-label={muted ? 'Unmute preview' : 'Mute preview'} className="absolute right-4 top-16 grid h-9 w-9 place-items-center rounded-full border border-zinc-400/60 bg-black/40 text-white transition-transform duration-300 hover:scale-110">
             {muted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
           </button>
@@ -87,31 +93,80 @@ export default function TitleModal({ title, progress, inList, onToggleList, onPl
 
         <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="font-bold text-emerald-400">{title.match_score}% Match</span><span className="text-zinc-400">{title.year}</span>
-            <span className="border border-zinc-600 px-1.5 py-px text-xs text-zinc-300">{title.maturity}</span><span className="text-zinc-400">{title.runtime}</span>
+            <span className="font-bold text-emerald-400">{title.match_score}% Match</span>
+            <span className="text-zinc-400">{title.year}</span>
+            <span className="border border-zinc-600 px-1.5 py-px text-xs text-zinc-300">{title.maturity}</span>
+            <span className="text-zinc-400">{title.runtime}</span>
             <span className="rounded bg-zinc-800 px-1.5 py-px text-xs font-semibold tracking-wider text-zinc-300">HD</span>
           </div>
 
           {resumePercent > 0 && resumePercent < 95 && progress && (
-            <div className="mt-4"><div className="h-1 w-full overflow-hidden rounded-full bg-zinc-700"><div className="h-full rounded-full bg-brand progress-bar-grow" style={{ width: `${resumePercent}%` }} /></div><p className="mt-1.5 text-xs text-zinc-500">Resume from {Math.floor(progress.position / 60)}m — {Math.max(0, Math.round((progress.duration - progress.position) / 60))}m left</p></div>
+            <div className="mt-4">
+              <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-700">
+                <div className="h-full rounded-full bg-brand progress-bar-grow" style={{ width: `${resumePercent}%` }} />
+              </div>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                Resume from {Math.floor(progress.position / 60)}m — {Math.max(0, Math.round((progress.duration - progress.position) / 60))}m left
+              </p>
+            </div>
           )}
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <button type="button" onClick={onToggleList} aria-pressed={inList} className={`flex items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-semibold transition-all duration-300 hover:scale-105 active:scale-95 ${inList ? 'border-white bg-white text-black' : 'border-zinc-500 bg-ink-950/60 text-white hover:border-white'}`}>
               {inList ? '✓ In My List' : <><Plus className="h-4 w-4" aria-hidden="true" /> My List</>}
             </button>
-            <button type="button" aria-label={`Rate ${title.name}`} className="flex items-center gap-2 rounded-full border-2 border-zinc-500 bg-ink-950/60 px-4 py-2 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:border-white"><ThumbsUp className="h-4 w-4" aria-hidden="true" /> Rate</button>
+            <button type="button" aria-label={`Rate ${title.name}`} className="flex items-center gap-2 rounded-full border-2 border-zinc-500 bg-ink-950/60 px-4 py-2 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:border-white">
+              <ThumbsUp className="h-4 w-4" aria-hidden="true" /> Rate
+            </button>
           </div>
 
-          <div className="mt-6 grid gap-6 sm:grid-cols-[1fr_220px]"><div><p className="leading-relaxed text-zinc-200">{title.description}</p></div><div className="space-y-3 text-sm"><p><span className="text-zinc-500">Cast: </span><span className="text-zinc-300">{title.cast_list.join(', ')}</span></p><p><span class="text-zinc-500">Genres: </span><span className="text-zinc-300">{title.genres.join(', ')}</span></p><p><span className="text-zinc-500">This {title.type === 'series' ? 'show' : 'film'} is: </span><span className="text-zinc-300">{title.tags.join(', ')}</span></p></div></div>
+          <div className="mt-6 grid gap-6 sm:grid-cols-[1fr_220px]">
+            <div><p className="leading-relaxed text-zinc-200">{title.description}</p></div>
+            <div className="space-y-3 text-sm">
+              <p><span className="text-zinc-500">Cast: </span><span className="text-zinc-300">{title.cast_list.join(', ')}</span></p>
+              <p><span className="text-zinc-500">Genres: </span><span className="text-zinc-300">{title.genres.join(', ')}</span></p>
+              <p><span className="text-zinc-500">This {title.type === 'series' ? 'show' : 'film'} is: </span><span className="text-zinc-300">{title.tags.join(', ')}</span></p>
+            </div>
+          </div>
 
           {isSeries && (
-            <div className="mt-8"><div className="flex items-center justify-between"><h3 className="text-xl font-bold text-white">Episodes</h3><span className="rounded border border-zinc-600 px-3 py-1 text-sm text-zinc-300">Season 1</span></div>
-              {loadingEpisodes ? <div className="mt-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-20 rounded-lg" />)}</div> : episodes.length === 0 ? <p className="mt-4 text-sm text-zinc-500">Episodes coming soon.</p> : <ul className="mt-4 divide-y divide-zinc-800">{episodes.map((ep) => <li key={ep.id}><button type="button" onClick={() => { sfx.play(); setActiveEpisode(ep); onPlay(title, ep); }} aria-label={`Play episode ${ep.episode_number}: ${ep.name}`} className="group flex w-full items-center gap-4 py-3 text-left transition-colors hover:bg-white/5"><span className="w-6 text-center text-xl text-zinc-400">{ep.episode_number}</span><span className="relative h-14 w-24 shrink-0 overflow-hidden rounded">{ep.still_url && <img src={ep.still_url} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />}<span className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 transition-opacity duration-300 group-hover:opacity-100"><Play className="h-6 w-6 fill-white text-white" aria-hidden="true" /></span></span><span className="min-w-0 flex-1"><span className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold text-white">{ep.name}</span><span className="shrink-0 text-xs text-zinc-500">{ep.runtime}</span></span><span className="mt-0.5 line-clamp-2 block text-xs text-zinc-400">{ep.description}</span></span><ChevronDown className="h-4 w-4 shrink-0 text-zinc-600 opacity-0 transition-all duration-300 group-hover:translate-y-0.5 group-hover:opacity-100" aria-hidden="true" /></button></li>)}</ul>}
+            <div className="mt-8">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-white">Episodes</h3>
+                <span className="rounded border border-zinc-600 px-3 py-1 text-sm text-zinc-300">Season 1</span>
+              </div>
+              {loadingEpisodes ? (
+                <div className="mt-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-20 rounded-lg" />)}</div>
+              ) : episodes.length === 0 ? (
+                <p className="mt-4 text-sm text-zinc-500">Episodes coming soon.</p>
+              ) : (
+                <ul className="mt-4 divide-y divide-zinc-800">
+                  {episodes.map((ep) => (
+                    <li key={ep.id}>
+                      <button type="button" onClick={() => { sfx.play(); setActiveEpisode(ep); onPlay(title, ep); }} aria-label={`Play episode ${ep.episode_number}: ${ep.name}`} className="group flex w-full items-center gap-4 py-3 text-left transition-colors hover:bg-white/5">
+                        <span className="w-6 text-center text-xl text-zinc-400">{ep.episode_number}</span>
+                        <span className="relative h-14 w-24 shrink-0 overflow-hidden rounded">
+                          {ep.still_url && <img src={ep.still_url} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />}
+                          <span className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 transition-opacity duration-300 group-hover:opacity-100"><Play className="h-6 w-6 fill-white text-white" aria-hidden="true" /></span>
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold text-white">{ep.name}</span><span className="shrink-0 text-xs text-zinc-500">{ep.runtime}</span></span>
+                          <span className="mt-0.5 line-clamp-2 block text-xs text-zinc-400">{ep.description}</span>
+                        </span>
+                        <ChevronDown className="h-4 w-4 shrink-0 text-zinc-600 opacity-0 transition-all duration-300 group-hover:translate-y-0.5 group-hover:opacity-100" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 
-          <div className="mt-8 border-t border-zinc-800 pt-5 text-sm"><p className="font-semibold text-zinc-300">About <span className="font-bold text-white">{title.name}</span></p><p className="mt-2 text-zinc-400"><span className="text-zinc-500">Creator: </span>{title.creator ?? 'Unknown'}</p><p className="mt-1 text-zinc-400"><span className="text-zinc-500">Maturity rating: </span>{title.maturity} — recommended for ages 16 and up</p></div>
+          <div className="mt-8 border-t border-zinc-800 pt-5 text-sm">
+            <p className="font-semibold text-zinc-300">About <span className="font-bold text-white">{title.name}</span></p>
+            <p className="mt-2 text-zinc-400"><span className="text-zinc-500">Creator: </span>{title.creator ?? 'Unknown'}</p>
+            <p className="mt-1 text-zinc-400"><span className="text-zinc-500">Maturity rating: </span>{title.maturity} — recommended for ages 16 and up</p>
+          </div>
         </div>
       </div>
     </div>
