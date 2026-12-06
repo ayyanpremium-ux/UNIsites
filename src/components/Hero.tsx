@@ -27,7 +27,7 @@ export default function Hero({ titles, onPlay, onInfo }: HeroProps) {
         <img
           key={t.id}
           src={t.backdrop_url ?? ''}
-          alt=""
+          alt={`${t.name} backdrop`}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
             i === index ? 'opacity-100 animate-backdrop-zoom' : 'opacity-0'
           }`}
@@ -37,7 +37,7 @@ export default function Hero({ titles, onPlay, onInfo }: HeroProps) {
       <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-ink-950 via-ink-950/60 to-transparent" />
 
-      <div className="relative z-10 flex h-full items-center px-4 md:px-10">
+      <div class="relative z-10 flex h-full items-center px-4 md:px-10">
         <div key={title.id} className="max-w-2xl">
           <p className="mb-4 flex items-center gap-2 text-sm font-bold tracking-[0.35em] text-zinc-300 animate-fade-up">
             <span className="inline-block h-6 w-1 rounded-full bg-brand" />
@@ -54,9 +54,7 @@ export default function Hero({ titles, onPlay, onInfo }: HeroProps) {
             <span>{title.year}</span>
             <span className="border border-zinc-500 px-1.5 py-px text-xs">{title.maturity}</span>
             <span>{title.runtime}</span>
-            <span className="rounded bg-white/10 px-1.5 py-px text-xs font-semibold tracking-wider">
-              HD
-            </span>
+            <span className="rounded bg-white/10 px-1.5 py-px text-xs font-semibold tracking-wider">HD</span>
             {title.tags.slice(0, 2).map((tag) => (
               <span key={tag} className="text-zinc-400">#{tag}</span>
             ))}
