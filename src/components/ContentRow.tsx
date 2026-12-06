@@ -80,8 +80,8 @@ export default function ContentRow({
       <div className="group/row relative">
         <button
           onClick={() => scrollBy(-1)}
-          className={`absolute left-1 top-1/2 z-20 hidden h-24 w-9 -translate-y-1/2 place-items-center rounded bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:bg-black/80 group-hover/row:opacity-100 md:grid ${
-            canLeft ? '' : 'pointer-events-none !opacity-0'
+          className={`absolute left-1 top-1/2 z-20 hidden h-24 w-9 -translate-y-1/2 place-items-center rounded bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all duration-300 hover:bg-black/80 md:grid ${
+            canLeft ? 'group-hover/row:opacity-100' : 'pointer-events-none !opacity-0'
           }`}
         >
           <ChevronLeft className="h-7 w-7" />
@@ -107,7 +107,6 @@ export default function ContentRow({
                   if (hoverIndex !== i) sfx.hover();
                   setHoverIndex(i);
                   warmVideo(title.video_url ?? title.trailer_url);
-                  if (title.type === 'series') prefetchEpisodes(title.id);
                 }}
               >
                 <div
@@ -119,7 +118,7 @@ export default function ContentRow({
                     {size === 'poster' && title.poster_url && (
                       <img
                         src={title.poster_url}
-                        alt={title.name}
+                        alt={`${title.name} poster`}
                         loading="lazy"
                         className="aspect-[2/3] w-full object-cover"
                       />
@@ -127,7 +126,7 @@ export default function ContentRow({
                     {size === 'wide' && title.backdrop_url && (
                       <img
                         src={title.backdrop_url}
-                        alt={title.name}
+                        alt={`${title.name} backdrop`}
                         loading="lazy"
                         className="aspect-video w-full object-cover"
                       />
@@ -170,20 +169,20 @@ export default function ContentRow({
                           sfx.click();
                           onToggleList(title);
                         }}
-                        aria-label={inList ? 'Remove from My List' : 'Add to My List'}
+                        aria-label={inList ? `Remove ${title.name} from My List` : `Add ${title.name} to My List`}
                         className="grid h-8 w-8 place-items-center rounded-full border border-zinc-400 text-white transition-transform duration-300 hover:scale-110 hover:border-white active:scale-95"
                       >
                         {inList ? <span className="text-sm">✓</span> : <Plus className="h-4 w-4" />}
                       </button>
                       <button
-                        aria-label="Rate"
+                        aria-label={`Rate ${title.name}`}
                         className="hidden h-8 w-8 place-items-center rounded-full border border-zinc-400 text-white transition-transform duration-300 hover:scale-110 hover:border-white sm:grid"
                       >
                         <ThumbsUp className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => onInfo(title)}
-                        aria-label="More info"
+                        aria-label={`More information about ${title.name}`}
                         className="ml-auto grid h-8 w-8 place-items-center rounded-full border border-zinc-400 text-white transition-transform duration-300 hover:scale-110 hover:border-white"
                       >
                         <ChevronRight className="h-4 w-4" />
@@ -217,8 +216,8 @@ export default function ContentRow({
 
         <button
           onClick={() => scrollBy(1)}
-          className={`absolute right-1 top-1/2 z-20 hidden h-24 w-9 -translate-y-1/2 place-items-center rounded bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:bg-black/80 group-hover/row:opacity-100 md:grid ${
-            canRight ? '' : 'pointer-events-none !opacity-0'
+          className={`absolute right-1 top-1/2 z-20 hidden h-24 w-9 -translate-y-1/2 place-items-center rounded bg-black/60 text-white opacity-0 backdrop-blur-sm transition-all duration-300 hover:bg-black/80 md:grid ${
+            canRight ? 'group-hover/row:opacity-100' : 'pointer-events-none !opacity-0'
           }`}
         >
           <ChevronRight className="h-7 w-7" />
@@ -227,5 +226,3 @@ export default function ContentRow({
     </section>
   );
 }
-
-
