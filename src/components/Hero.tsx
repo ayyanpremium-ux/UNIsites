@@ -22,12 +22,13 @@ export default function Hero({ titles, onPlay, onInfo }: HeroProps) {
   const title = titles[index];
 
   return (
-    <section className="relative h-[92vh] min-h-[560px] w-full overflow-hidden">
+    <section className="relative h-[92vh] min-h-[560px] w-full overflow-hidden" aria-labelledby="featured-title">
       {titles.map((t, i) => (
         <img
           key={t.id}
           src={t.backdrop_url ?? ''}
-          alt=""
+          alt={i === index ? `${t.name} backdrop` : ''}
+          aria-hidden={i !== index}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
             i === index ? 'opacity-100 animate-backdrop-zoom' : 'opacity-0'
           }`}
@@ -40,10 +41,10 @@ export default function Hero({ titles, onPlay, onInfo }: HeroProps) {
       <div className="relative z-10 flex h-full items-center px-4 md:px-10">
         <div key={title.id} className="max-w-2xl">
           <p className="mb-4 flex items-center gap-2 text-sm font-bold tracking-[0.35em] text-zinc-300 animate-fade-up">
-            <span className="inline-block h-6 w-1 rounded-full bg-brand" />
+            <span className="inline-block h-6 w-1 rounded-full bg-brand" aria-hidden="true" />
             STREAMVAULT ORIGINAL
           </p>
-          <h1 className="font-brand text-6xl leading-none tracking-wide text-white text-shadow-hero sm:text-7xl lg:text-8xl animate-fade-up [animation-delay:120ms]">
+          <h1 id="featured-title" className="font-brand text-6xl leading-none tracking-wide text-white text-shadow-hero sm:text-7xl lg:text-8xl animate-fade-up [animation-delay:120ms]">
             {title.name.toUpperCase()}
           </h1>
           <p className="mt-5 max-w-xl text-lg font-medium italic text-zinc-200 animate-fade-up [animation-delay:240ms]">
@@ -54,9 +55,7 @@ export default function Hero({ titles, onPlay, onInfo }: HeroProps) {
             <span>{title.year}</span>
             <span className="border border-zinc-500 px-1.5 py-px text-xs">{title.maturity}</span>
             <span>{title.runtime}</span>
-            <span className="rounded bg-white/10 px-1.5 py-px text-xs font-semibold tracking-wider">
-              HD
-            </span>
+            <span className="rounded bg-white/10 px-1.5 py-px text-xs font-semibold tracking-wider">HD</span>
             {title.tags.slice(0, 2).map((tag) => (
               <span key={tag} className="text-zinc-400">#{tag}</span>
             ))}
@@ -66,35 +65,39 @@ export default function Hero({ titles, onPlay, onInfo }: HeroProps) {
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3 animate-fade-up [animation-delay:520ms]">
             <button
+              type="button"
               onClick={() => {
                 sfx.play();
                 onPlay(title);
               }}
               className="group flex items-center gap-2 rounded bg-white px-7 py-3 text-lg font-bold text-black shadow-xl transition-all duration-300 hover:bg-white/85 hover:shadow-white/25 active:scale-95"
             >
-              <Play className="h-6 w-6 fill-black transition-transform duration-300 group-hover:scale-125" />
+              <Play className="h-6 w-6 fill-black transition-transform duration-300 group-hover:scale-125" aria-hidden="true" />
               Play
             </button>
             <button
+              type="button"
               onClick={() => {
                 sfx.click();
                 onInfo(title);
               }}
               className="flex items-center gap-2 rounded bg-zinc-500/40 px-7 py-3 text-lg font-bold text-white backdrop-blur-sm transition-all duration-300 hover:bg-zinc-500/60 active:scale-95"
             >
-              <Info className="h-6 w-6" />
+              <Info className="h-6 w-6" aria-hidden="true" />
               More Info
             </button>
           </div>
         </div>
       </div>
 
-      <div className="absolute bottom-10 right-4 z-10 flex items-center gap-2 md:right-10">
+      <div className="absolute bottom-10 right-4 z-10 flex items-center gap-2 md:right-10" aria-label="Featured title carousel">
         {titles.map((t, i) => (
           <button
+            type="button"
             key={t.id}
             onClick={() => setIndex(i)}
             aria-label={`Show ${t.name}`}
+            aria-current={i === index ? 'true' : undefined}
             className={`h-1.5 rounded-full transition-all duration-500 ${
               i === index ? 'w-8 bg-brand' : 'w-3 bg-zinc-500/60 hover:bg-zinc-400'
             }`}
