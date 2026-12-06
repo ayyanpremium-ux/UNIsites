@@ -1,0 +1,4 @@
+project_id = "streamvault"
+
+[functions.get-config]
+verify_jwt = false
