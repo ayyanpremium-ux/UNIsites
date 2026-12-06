@@ -82,6 +82,24 @@ export async function fetchEpisodes(titleId: string): Promise<Episode[]> {
   return (data ?? []) as Episode[];
 }
 
+const episodeCache = new Map<string, Episode[]>();
+
+export async function fetchEpisodesCached(titleId: string): Promise<Episode[]> {
+  const hit = episodeCache.get(titleId);
+  if (hit) return hit;
+  const eps = await fetchEpisodes(titleId);
+  episodeCache.set(titleId, eps);
+  return eps;
+}
+
+export function prefetchEpisodes(titleId: string): void {
+  if (!episodeCache.has(titleId)) {
+    fetchEpisodes(titleId)
+      .then((eps) => episodeCache.set(titleId, eps))
+      .catch(() => {});
+  }
+}
+
 export async function fetchMyList(): Promise<Title[]> {
   const { data, error } = await supabase
     .from('my_list')

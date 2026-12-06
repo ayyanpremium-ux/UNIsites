@@ -6,6 +6,12 @@ import { sfx } from '../lib/sound';
 
 const warmedUp = new Set<string>();
 
+function warmVideo(url?: string | null) {
+  if (!url || warmedUp.has(url)) return;
+  warmedUp.add(url);
+  fetch(url, { headers: { Range: 'bytes=0-2000000' } }).catch(() => {});
+}
+
 export interface RowProgress {
   titleId: string;
   percent: number;
@@ -100,11 +106,8 @@ export default function ContentRow({
                 onMouseEnter={() => {
                   if (hoverIndex !== i) sfx.hover();
                   setHoverIndex(i);
-                  const src = title.video_url ?? title.trailer_url;
-                  if (src && !warmedUp.has(src)) {
-                    warmedUp.add(src);
-                    fetch(src, { headers: { Range: 'bytes=0-2000000' } }).catch(() => {});
-                  }
+                  warmVideo(title.video_url ?? title.trailer_url);
+                  if (title.type === 'series') prefetchEpisodes(title.id);
                 }}
               >
                 <div

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import type { Episode, Title } from './lib/supabase';
 import {
-  fetchAllProgress, fetchCatalog, fetchEpisodes, fetchMyList, fetchProgress,
-  addToMyList, removeFromMyList,
+  fetchAllProgress, fetchCatalog, fetchEpisodesCached, fetchMyList, fetchProgress,
+  addToMyList, removeFromMyList, prefetchEpisodes,
 } from './lib/supabase';
 import { sfx, sfxMuted } from './lib/sound';
 import Intro from './components/Intro';
@@ -16,6 +16,8 @@ import Player from './components/Player';
 type View =
   | { mode: 'browse' }
   | { mode: 'player'; title: Title; episode: Episode | null; startAt: number };
+
+const warmedUrls = new Set<string>();
 
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
@@ -128,22 +130,10 @@ export default function App() {
     [myListIds]
   );
 
-  const startPlayback = useCallback(
-    async (title: Title, episode?: Episode) => {
-      let startAt = 0;
-      try {
-        const prog = await fetchProgress(title.id, episode?.id ?? null);
-        if (prog && prog.position_seconds > 5 && prog.position_seconds < prog.duration_seconds * 0.95) {
-          startAt = prog.position_seconds;
-        }
-      } catch {
-        // start from the beginning
-      }
-      setSelected(null);
-      setView({ mode: 'player', title, episode: episode ?? null, startAt });
-    },
-    []
-  );
+  const startPlayback = useCallback((title: Title, episode?: Episode) => {
+    setSelected(null);
+    setView({ mode: 'player', title, episode: episode ?? null, startAt: 0 });
+  }, []);
 
   const openDetails = useCallback((title: Title) => {
     sfx.open();
@@ -423,10 +413,18 @@ function PlayerShell(props: {
 
   useEffect(() => {
     if (props.title.type !== 'series') return;
-    fetchEpisodes(props.title.id)
-      .then(setEpisodes)
-      .catch(() => setEpisodes([]))
-      .finally(() => setEpisodesLoaded(true));
+    let alive = true;
+    fetchEpisodesCached(props.title.id)
+      .then((eps) => {
+        if (!alive) return;
+        setEpisodes(eps);
+        setCurrentEpisode((cur) => cur ?? eps[0] ?? null);
+      })
+      .catch(() => {})
+      .finally(() => alive && setEpisodesLoaded(true));
+    return () => {
+      alive = false;
+    };
   }, [props.title]);
 
   useEffect(() => {
@@ -436,7 +434,41 @@ function PlayerShell(props: {
   }, [props.title.type, currentEpisode, episodes]);
 
   const waiting =
-    props.title.type === 'series' && !currentEpisode && !episodesLoaded;
+    props.title.type === 'series' && !currentEpisode;
+
+  const videoUrl =
+    currentEpisode?.video_url ?? props.title.video_url ?? props.title.trailer_url ?? undefined;
+
+  // Resolve the resume point without blocking startup; the player starts from 0
+  // and jumps once the position arrives (it is ignored if playback already passed it).
+  useEffect(() => {
+    let alive = true;
+    fetchProgress(props.title.id, currentEpisode?.id ?? null)
+      .then((prog) => {
+        if (!alive || !prog) return;
+        if (
+          prog.position_seconds > 5 &&
+          prog.duration_seconds > 0 &&
+          prog.position_seconds < prog.duration_seconds * 0.95
+        ) {
+          setStartAt(prog.position_seconds);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [props.title.id, currentEpisode?.id]);
+
+  // Warm the connection for the next episode while the current one plays.
+  useEffect(() => {
+    const idx = episodes.findIndex((e) => e.id === currentEpisode?.id);
+    const next = episodes[idx + 1];
+    if (next?.video_url && !warmedUrls.has(next.video_url)) {
+      warmedUrls.add(next.video_url);
+      fetch(next.video_url, { headers: { Range: 'bytes=0-2000000' } }).catch(() => {});
+    }
+  }, [episodes, currentEpisode?.id]);
 
   return (
     <Player

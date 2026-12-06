@@ -55,9 +55,9 @@ export default function Player({
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!v || seekedRef.current) return;
-    if (startAt > 0 && v.duration && isFinite(v.duration)) {
-      if (startAt < v.duration - 5) v.currentTime = startAt;
+    if (!v || seekedRef.current || startAt <= 0) return;
+    if (v.duration && isFinite(v.duration)) {
+      if (startAt < v.duration - 5 && v.currentTime < startAt - 1) v.currentTime = startAt;
       seekedRef.current = true;
     }
   }, [startAt, duration]);
