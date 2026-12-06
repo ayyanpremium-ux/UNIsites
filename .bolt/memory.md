@@ -26,15 +26,15 @@
 - `Player` accepts a `waiting` state to render loading overlay instead of mounting `<video>` with no source.
 - Movies and series share a player path; series auto-start Episode 1 on play.
 - A fix touching series playback must not regress movie playback.
-- Root cause of "nothing plays" (resolved): lost catalog database connection settings (restored), plus old Google sample-video host now blocking. All 25 videos re-pointed to verified public-domain Archive.org-hosted streams, tested through the app's data path.
-- Don't bundle video files into the site — some are multi-GB (Charade was 36 GB); rejected as it would slow the site. Instead:
-  - Swapped each video to the smallest available derivative on the Archive host; catalog dropped ~44,000 MB → ~5,200 MB (Charade 36,800 → 628 MB). All 25 re-tested.
+- Root cause of "nothing plays" (resolved): lost catalog database connection settings (restored), plus old Google sample-video host blocking; all 25 videos re-pointed to verified public-domain Archive.org-hosted streams, tested through the app's data path.
+- Don't bundle video files into the site — some are multi-GB; rejected as it would slow the site.
+- Catalog size optimization (ongoing): swapped every title to the smallest streamable derivative on the archive host. Progression: ~44,000 MB → ~5,215 MB → **~3,100 MB now**, all 25 videos re-tested and streaming cleanly. Notable recent swaps: The Kid 716→15 MB, His Girl Friday 427→73 MB, Caligari 723→427 MB, Charade 628→405 MB, Dementia 13 534→236 MB, Night of the Living Dead 318→188 MB, Last Man on Earth 501→391 MB.
 - Speed architecture (current):
-  - Resume-position lookup no longer blocks player open; it resolves in parallel and playback skips to the resume point once known, even mid-playback.
+  - Resume-position lookup no longer blocks player open; resolves in parallel, playback skips to resume point once known, even mid-playback.
   - ContentRow warms videos on hover; series modal opening prefetches episodes.
   - Remaining bottleneck is the archive server's first-bytes latency, not the app.
 - Episodes play real vintage car/animation shorts from the public-domain film archive, with sound.
-- Archive-hosted content still buffers 10–20s at times; spinner is normal — don't treat slow buffering as broken.
+- Archive-hosted content still buffers 10–20s at busy times; spinner is normal — don't treat slow buffering as broken.
 - App has a catalog database connection settings file that has been cleared/lost more than once; must be restored when streaming fails.
 
 ## Open questions & assumptions
