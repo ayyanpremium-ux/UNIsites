@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://netflix-streaming-cl-kcrk.bolt.host/sitemap.xml
