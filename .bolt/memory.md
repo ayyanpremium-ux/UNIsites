@@ -35,12 +35,12 @@
 - Catalog database connection settings file has been lost more than once; restore it when streaming fails.
 - SEO infrastructure: rebuilt `index.html` (recurring-loss pattern) with full SEO — title/description, structured data (incl. SearchAction), Open Graph/Twitter cards, `sitemap.xml`, `robots.txt`, noscript fallback.
 - **Deployment**: site deploys to GitHub Pages via the project's own GitHub Actions workflow; files added to the project (e.g. Google verification file) are included in that build automatically — just ensure latest version is pushed before verifying.
-- **Search Console progress (in progress)**: user has added the Google verification file to the project. Instructed sequence: publish/deploy → click Verify in Search Console → submit `sitemap.xml` under Sitemaps → optionally Request Indexing for homepage via URL Inspection. Indexing typically takes days to weeks; track via "Pages" report.
+- **Full-fix pass (done)**: repaired broken series hover-prefetch (helper import missing in catalog rows — hover-prefetch was silently failing), fixed a data-layer typing error, removed two dead-code blocks. Project passes type check, lint, and production build with zero errors.
+- Sitemap canonical links verified to match the live deployment domain.
 
 ## Open questions & assumptions
 
-- Live site URL for sitemap canonical links was not confirmed — verify sitemap URLs match the real domain.
-- Verification file published but not yet confirmed verified; sitemap submission and indexing status pending.
+- Search Console: verification file is in the build but not yet confirmed verified; sitemap submission and indexing status pending. Remaining user steps: publish → Verify → submit `sitemap.xml` → Request Indexing for homepage.
 - Individual titles may still stall under archive-server load; swap to lighter sources per title as reported.
 - Other typos may exist in per-title descriptions in the catalog database.
 - Recurring file losses (`index.html`, connection settings) have no identified cause — watch for recurrence.
