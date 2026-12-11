@@ -107,7 +107,7 @@ export async function fetchMyList(): Promise<Title[]> {
     .eq('visitor_id', getVisitorId())
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return ((data ?? []) as { titles: Title }[]).map((row) => row.titles);
+  return ((data ?? []) as unknown as { titles: Title }[]).map((row) => row.titles);
 }
 
 export async function isInMyList(titleId: string): Promise<boolean> {

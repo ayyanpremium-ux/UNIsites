@@ -3,7 +3,7 @@ import { Volume2, VolumeX } from 'lucide-react';
 import type { Episode, Title } from './lib/supabase';
 import {
   fetchAllProgress, fetchCatalog, fetchEpisodesCached, fetchMyList, fetchProgress,
-  addToMyList, removeFromMyList, prefetchEpisodes,
+  addToMyList, removeFromMyList,
 } from './lib/supabase';
 import { sfx, sfxMuted } from './lib/sound';
 import Intro from './components/Intro';
@@ -407,7 +407,6 @@ function PlayerShell(props: {
   onBack: () => void;
 }) {
   const [episodes, setEpisodes] = useState<Episode[]>([]);
-  const [episodesLoaded, setEpisodesLoaded] = useState(props.title.type !== 'series');
   const [currentEpisode, setCurrentEpisode] = useState<Episode | null>(props.episode);
   const [startAt, setStartAt] = useState(props.startAt);
 
@@ -420,8 +419,7 @@ function PlayerShell(props: {
         setEpisodes(eps);
         setCurrentEpisode((cur) => cur ?? eps[0] ?? null);
       })
-      .catch(() => {})
-      .finally(() => alive && setEpisodesLoaded(true));
+      .catch(() => {});
     return () => {
       alive = false;
     };
@@ -435,9 +433,6 @@ function PlayerShell(props: {
 
   const waiting =
     props.title.type === 'series' && !currentEpisode;
-
-  const videoUrl =
-    currentEpisode?.video_url ?? props.title.video_url ?? props.title.trailer_url ?? undefined;
 
   // Resolve the resume point without blocking startup; the player starts from 0
   // and jumps once the position arrives (it is ignored if playback already passed it).

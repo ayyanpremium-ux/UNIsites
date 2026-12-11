@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Play, Plus, ThumbsUp } from 'lucide-react';
 import type { Title } from '../lib/supabase';
+import { prefetchEpisodes } from '../lib/supabase';
 import { useReveal } from '../hooks/useReveal';
 import { sfx } from '../lib/sound';
 
