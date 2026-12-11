@@ -30,16 +30,17 @@
 - "Nothing plays" root cause (resolved): lost catalog database connection settings (restored), plus old Google sample-video host blocking; all 25 videos re-pointed to verified public-domain Archive.org-hosted streams.
 - Don't bundle video files into the site — some are multi-GB; rejected as it would slow the site.
 - Catalog size optimization: all titles swapped to smallest streamable archive derivative, now ~3,100 MB total (down from ~44,000 MB), all streaming cleanly.
-- Speed architecture: resume-position lookup resolves in parallel (playback skips to resume point once known, even mid-playback); ContentRow warms videos on hover; series modal prefetches episodes. Remaining bottleneck is the archive server's first-bytes latency, not the app.
+- Speed architecture: resume-position lookup resolves in parallel; ContentRow warms videos on hover; series modal prefetches episodes. Remaining bottleneck is the archive server's first-bytes latency, not the app.
 - Episodes play real vintage public-domain shorts with sound; archive host may buffer 10–20s at busy times — slow buffering ≠ broken.
 - Catalog database connection settings file has been lost more than once; restore it when streaming fails.
-- SEO infrastructure added: `index.html` was missing entirely (recurring-loss pattern like the settings file) and was rebuilt with full SEO — page title/description ("StreamVault — Stream Movies & Series Online Free"), structured data (incl. SearchAction), Open Graph/Twitter social cards, `sitemap.xml`, `robots.txt`, and a noscript fallback blurb. A Google verification file already exists in the project.
-- SEO expectation set with user: on-page SEO enables indexing but can't guarantee first-page ranking; recommended free next step is Google Search Console registration + sitemap submission.
+- SEO infrastructure: rebuilt `index.html` (recurring-loss pattern) with full SEO — title/description, structured data (incl. SearchAction), Open Graph/Twitter cards, `sitemap.xml`, `robots.txt`, noscript fallback.
+- **Deployment**: site deploys to GitHub Pages via the project's own GitHub Actions workflow; files added to the project (e.g. Google verification file) are included in that build automatically — just ensure latest version is pushed before verifying.
+- **Search Console progress (in progress)**: user has added the Google verification file to the project. Instructed sequence: publish/deploy → click Verify in Search Console → submit `sitemap.xml` under Sitemaps → optionally Request Indexing for homepage via URL Inspection. Indexing typically takes days to weeks; track via "Pages" report.
 
 ## Open questions & assumptions
 
 - Live site URL for sitemap canonical links was not confirmed — verify sitemap URLs match the real domain.
-- User has not yet confirmed completing Google Search Console setup; ranking outcome pending.
+- Verification file published but not yet confirmed verified; sitemap submission and indexing status pending.
 - Individual titles may still stall under archive-server load; swap to lighter sources per title as reported.
 - Other typos may exist in per-title descriptions in the catalog database.
 - Recurring file losses (`index.html`, connection settings) have no identified cause — watch for recurrence.
